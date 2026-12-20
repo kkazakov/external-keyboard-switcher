@@ -1,0 +1,38 @@
+External Keyboard Switcher lets you use a Bluetooth hardware keyboard with the layout you need on Android 10 and newer.
+
+Use up to three layouts, switch them with a hardware shortcut, and move between the hardware helper and your phone's on-screen keyboard from a launcher icon or Quick Settings tile.
+
+FEATURES
+
+Eight built-in layouts
+English (US), English (UK), German (QWERTZ), French (AZERTY), Russian, Ukrainian, Bulgarian (BDS/Typewriter), and traditional Bulgarian (Phonetic). Traditional Bulgarian maps qwerty to явертъ and X to ь/ѝ.
+
+Layouts and switch key
+Configure Layout 1 and Layout 2, with an optional third layout. Choose the language-switch key: Right Alt tap, Alt + Shift, Ctrl + Space, or Caps Lock. AltGr characters and dead keys work where the selected layout defines them.
+
+Switch keyboards
+The Switch keyboard icon and the Keyboard Quick Settings tile toggle between your phone keyboard and the hardware helper. With the optional ADB grant, the switch is one tap with a short confirmation message; without it, Android's standard keyboard picker opens.
+
+Automatic Bluetooth switching
+Automatic switching is on by default. When a supported Bluetooth keyboard connects, the helper becomes active. When it disconnects, the app restores your last phone keyboard. You can turn this off in Settings.
+
+Full automatic mode
+Android normally requires a system dialog to change the active keyboard. For silent switching without dialogs, the app provides an optional one-time ADB command to grant WRITE_SECURE_SETTINGS. Without that grant, the app uses Android's keyboard picker and actionable notifications. A detailed in-app guide covers enabling the helper, permissions, USB and wireless debugging, verification, and revoking access.
+
+Private by design
+No accounts. No ads. No tracking. No internet permission. All settings and keyboard layouts stay on your device.
+
+SETUP
+1. Install and open External Keyboard Switcher.
+2. Enable External Keyboard Switcher in Android's On-screen keyboard / Manage keyboards settings.
+3. Allow Nearby devices on Android 12+ so the app can identify connected Bluetooth keyboards, and allow notifications for switch prompts.
+4. Choose Layout 1, Layout 2, and optionally Layout 3, then select a language-switch key.
+5. For silent switching and automatic Bluetooth switching, follow the in-app guide to grant WRITE_SECURE_SETTINGS once through ADB. Basic mode works without ADB using the system picker and notification prompts.
+
+THINGS TO KNOW
+- This is a hardware-keyboard helper, not an on-screen keyboard. While it is active, Android hides the on-screen keyboard. Use the Switch keyboard icon or Quick Settings tile to return to your phone keyboard.
+- Automatic Bluetooth detection is best effort. It listens for Android Bluetooth ACL broadcasts from devices that report a keyboard Bluetooth class. Some Bluetooth Low Energy-only keyboards may not trigger automatic detection; manual switching always works.
+- Bluetooth and USB keyboards are not distinguished during key processing. A USB keyboard may use the active helper layout.
+- Android 10 (API 29) or newer is required.
+
+External Keyboard Switcher is an independent project and is not affiliated with or endorsed by Google or Android.

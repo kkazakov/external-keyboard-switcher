@@ -103,15 +103,16 @@ Requirements:
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
 ./gradlew :app:assembleRelease
+./gradlew :app:bundleRelease
 ```
 
-Unit tests cover the key engine and generated layout assets (22 JVM tests):
+Unit tests cover the key engine and generated layout assets (23 JVM tests):
 
 - modifier, Caps Lock, AltGr, dead-key, repeat and pass-through behaviour;
 - all five switch-key presets and cycling;
 - all eight layout asset schemas, key positions and dead-key compositions.
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The release Android App Bundle for Google Play is written to `app/build/outputs/bundle/release/app-release.aab` when the signing environment variables above are set.
 
 ### Release signing
 
@@ -142,8 +143,17 @@ tools/
   generate_layouts.py            Build-time layout JSON generator
 docs/
   implementation-plan.md         Design rationale and reverse-engineering notes
+fastlane/metadata/android/en-US/
+  title.txt, short_description.txt, full_description.txt, changelogs/2.txt
+  images/                        Play icon, feature graphic, phone and tablet screenshots
 gradle/, gradlew, gradlew.bat    Gradle wrapper
 ```
+
+## Privacy and Google Play assets
+
+External Keyboard Switcher collects no data and requests no internet permission. See [`PRIVACY.md`](PRIVACY.md) for the full policy.
+
+Google Play listing copy, the 512×512 icon, the 1024×500 feature graphic, and screenshot sets for phones and tablets are stored under [`fastlane/metadata/android/en-US`](fastlane/metadata/android/en-US). Screenshot alt text is in [`alt_text.json`](fastlane/metadata/android/en-US/alt_text.json).
 
 ## Known limitations
 

@@ -1,0 +1,1 @@
+Initial release: eight hardware keyboard layouts, up to three layout slots, selectable switch key, Bluetooth automatic switching, launcher and Quick Settings switching, and a detailed setup guide.

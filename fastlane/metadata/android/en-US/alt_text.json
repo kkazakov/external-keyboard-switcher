@@ -1,0 +1,12 @@
+{
+  "icon.png": "External Keyboard Switcher app icon: three white slider bars with yellow knobs on a blue background.",
+  "featureGraphic.png": "External Keyboard Switcher graphic showing the app icon, the text Use your Bluetooth keyboard in the layout you need, eight layouts, up to three slots, Bluetooth auto-switch, and layout keycaps EN, DE, RU, and БГ.",
+  "phoneScreenshots/01_setup_status.png": "Setup status screen showing the helper keyboard active, ADB grant active, and two layouts configured.",
+  "phoneScreenshots/02_layouts.png": "Hardware keyboard layouts screen showing English (US), Bulgarian (Phonetic), an optional third layout, and the Right Alt switch key.",
+  "phoneScreenshots/03_layout_picker.png": "Layout picker listing eight built-in layouts with Bulgarian (Phonetic) selected.",
+  "phoneScreenshots/04_switch_key.png": "Language-switch key dialog listing Disabled, Caps Lock, Right Alt tap, Alt + Shift, and Ctrl + Space, with Right Alt tap selected.",
+  "tenInchScreenshots/01_setup_status.png": "Large-screen setup status screen showing the helper keyboard active, ADB grant active, and two layouts configured.",
+  "tenInchScreenshots/02_layouts.png": "Large-screen hardware keyboard layouts screen showing English (US), Bulgarian (Phonetic), an optional third layout, and the Right Alt switch key.",
+  "tenInchScreenshots/03_layout_picker.png": "Large-screen layout picker showing built-in layouts including Bulgarian (Phonetic) selected.",
+  "tenInchScreenshots/04_switch_key.png": "Large-screen language-switch key dialog with Right Alt tap selected."
+}
