@@ -13,9 +13,11 @@
 # limitations under the License.
 
 #
-# Bulgarian keyboard layout.
-# This is a typical Bulgarian PC keyboard layout.
-# As an added convenience, English characters are accessible using ralt (Alt Gr).
+# Modified for External Keyboard Switcher from AOSP's
+# keyboard_layout_bulgarian_phonetic.kcm. Primary (base, Shift, Caps Lock)
+# states follow the traditional Bulgarian phonetic layout (Windows KBDBGPH1):
+# QWERTY -> явертъ; X produces ь/ѝ (Caps Lock: Ь/Ѝ). AltGr Latin/symbol
+# fallbacks are retained as an added convenience.
 #
 
 type OVERLAY
@@ -26,9 +28,9 @@ map key 86 PLUS
 
 key GRAVE {
     label:                              '`'
-    base:                               '\u044e'
-    shift, capslock:                    '\u042e'
-    shift+capslock:                     '\u044e'
+    base:                               '\u0447'
+    shift, capslock:                    '\u0427'
+    shift+capslock:                     '\u0447'
     ralt:                               '`'
     ralt+shift:                         '~'
 }
@@ -106,7 +108,7 @@ key 0 {
 key MINUS {
     label:                              '-'
     base:                               '-'
-    shift:                              '\u2013'
+    shift:                              '_'
     ralt:                               '_'
 }
 
@@ -121,20 +123,20 @@ key EQUALS {
 ### ROW 2
 
 key Q {
-    label:                              '\u0447'
-    base:                               '\u0447'
-    shift, capslock:                    '\u0427'
-    shift+capslock:                     '\u0447'
+    label:                              '\u044f'
+    base:                               '\u044f'
+    shift, capslock:                    '\u042f'
+    shift+capslock:                     '\u044f'
     ralt:                               'q'
     shift+ralt, capslock+ralt:          'Q'
     shift+capslock+ralt:                'q'
 }
 
 key W {
-    label:                              '\u0448'
-    base:                               '\u0448'
-    shift, capslock:                    '\u0428'
-    shift+capslock:                     '\u0448'
+    label:                              '\u0432'
+    base:                               '\u0432'
+    shift, capslock:                    '\u0412'
+    shift+capslock:                     '\u0432'
     ralt:                               'w'
     shift+ralt, capslock+ralt:          'W'
     shift+capslock+ralt:                'w'
@@ -221,10 +223,10 @@ key P {
 }
 
 key LEFT_BRACKET {
-    label:                              '\u044f'
-    base:                               '\u044f'
-    shift, capslock:                    '\u042f'
-    shift+capslock:                     '\u044f'
+    label:                              '\u0448'
+    base:                               '\u0448'
+    shift, capslock:                    '\u0428'
+    shift+capslock:                     '\u0448'
     ralt:                               '['
     ralt+shift:                         '{'
 }
@@ -239,10 +241,10 @@ key RIGHT_BRACKET {
 }
 
 key BACKSLASH {
-    label:                              '\u044c'
-    base:                               '\u044c'
-    shift, capslock:                    '\u042c'
-    shift+capslock:                     '\u044c'
+    label:                              '\u044e'
+    base:                               '\u044e'
+    shift, capslock:                    '\u042e'
+    shift+capslock:                     '\u044e'
     ralt:                               '\\'
     ralt+shift:                         '|'
 }
@@ -358,10 +360,10 @@ key APOSTROPHE {
 ### ROW 4
 
 key PLUS {
-    label:                              '\u045d'
-    base:                               '\u045d'
-    shift, capslock:                    '\u040d'
-    shift+capslock:                     '\u045d'
+    label:                              '\u044e'
+    base:                               '\u044e'
+    shift, capslock:                    '\u042e'
+    shift+capslock:                     '\u044e'
     ralt:                               '\\'
     ralt+shift:                         '|'
 }
@@ -377,10 +379,11 @@ key Z {
 }
 
 key X {
-    label:                              '\u0436'
-    base:                               '\u0436'
-    shift, capslock:                    '\u0416'
-    shift+capslock:                     '\u0436'
+    label:                              '\u044c'
+    base:                               '\u044c'
+    shift:                              '\u045d'
+    capslock:                           '\u042c'
+    shift+capslock:                     '\u040d'
     ralt:                               'x'
     shift+ralt, capslock+ralt:          'X'
     shift+capslock+ralt:                'x'
@@ -397,10 +400,10 @@ key C {
 }
 
 key V {
-    label:                              '\u0432'
-    base:                               '\u0432'
-    shift, capslock:                    '\u0412'
-    shift+capslock:                     '\u0432'
+    label:                              '\u0436'
+    base:                               '\u0436'
+    shift, capslock:                    '\u0416'
+    shift+capslock:                     '\u0436'
     ralt:                               'v'
     shift+ralt, capslock+ralt:          'V'
     shift+capslock+ralt:                'v'
@@ -439,7 +442,7 @@ key M {
 key COMMA {
     label:                              ','
     base:                               ','
-    shift:                              '\u201e'
+    shift:                              '<'
     ralt:                               ','
     ralt+shift:                         '<'
 }
@@ -447,7 +450,7 @@ key COMMA {
 key PERIOD {
     label:                              '.'
     base:                               '.'
-    shift:                              '\u201c'
+    shift:                              '>'
     ralt:                               '.'
     ralt+shift:                         '>'
 }

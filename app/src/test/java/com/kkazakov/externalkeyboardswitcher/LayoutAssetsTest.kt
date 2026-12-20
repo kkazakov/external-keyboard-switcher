@@ -136,7 +136,7 @@ class LayoutAssetsTest {
         assertEquals("ґ", cells(uk, 43)[2])
 
         val bgPhonetic = load("bg_phonetic")
-        assertEquals("ч", cells(bgPhonetic, 16)[0])
+        assertEquals("я", cells(bgPhonetic, 16)[0])
         assertEquals("а", cells(bgPhonetic, 30)[0])
         assertEquals("з", cells(bgPhonetic, 44)[0])
 
@@ -145,6 +145,29 @@ class LayoutAssetsTest {
         assertEquals("ь", cells(bgBds, 30)[0])
         assertEquals("ю", cells(bgBds, 44)[0])
     }
+
+    @Test
+    fun `bulgarian phonetic uses traditional qwerty and capslock mapping`() {
+        val bg = load("bg_phonetic")
+        val qwerty = listOf(16, 17, 18, 19, 20, 21)
+            .joinToString("") { cells(bg, it)[0].asChar() }
+        assertEquals("явертъ", qwerty)
+
+        val x = cells(bg, 45)
+        assertEquals(listOf("ь", "ѝ", "Ь", "Ѝ"), listOf(x[0], x[1], x[4], x[5]))
+        assertEquals("x", x[2])
+
+        assertEquals("ч", cells(bg, 41)[0])
+        assertEquals("ш", cells(bg, 26)[0])
+        assertEquals("ю", cells(bg, 43)[0])
+        assertEquals("ю", cells(bg, 86)[0])
+        assertEquals("ж", cells(bg, 47)[0])
+        assertEquals("_", cells(bg, 12)[1])
+        assertEquals("<", cells(bg, 51)[1])
+        assertEquals(">", cells(bg, 52)[1])
+    }
+
+    private fun Any?.asChar(): String = this as String
 
     @Test
     fun `english uk and french layouts include dead keys with spacing fallbacks`() {

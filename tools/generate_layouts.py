@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "aosp-layouts"
+OVERRIDES = ROOT / "tools" / "overrides"
 OUT = ROOT / "app" / "src" / "main" / "assets" / "layouts"
 
 LAYOUTS = [
@@ -28,7 +29,7 @@ LAYOUTS = [
     ("ru_ru", "keyboard_layout_russian.kcm"),
     ("uk_ua", "keyboard_layout_ukrainian.kcm"),
     ("bg_bds", "keyboard_layout_bulgarian.kcm"),
-    ("bg_phonetic", "keyboard_layout_bulgarian_phonetic.kcm"),
+    ("bg_phonetic", "keyboard_layout_bulgarian_phonetic_traditional.kcm"),
 ]
 
 # The five combining marks Android's KeyCharacterMap recognises as dead keys,
@@ -204,6 +205,12 @@ def parse_generic_kl() -> dict[int, str]:
     return mapping
 
 
+def layout_source(layout_id: str, filename: str) -> Path:
+    if layout_id == "bg_phonetic":
+        return OVERRIDES / filename
+    return SRC / filename
+
+
 def parse_layout(path: Path, generic: dict[int, str]):
     text = strip_comments(path.read_text(encoding="utf-8"))
     if not re.search(r"^\s*type\s+OVERLAY\s*$", text, re.M):
@@ -231,8 +238,8 @@ def parse_layout(path: Path, generic: dict[int, str]):
     return raw_rows
 
 
-def make_layout(layout_id: str, filename: str, generic, all_bases: set[str]):
-    rows = parse_layout(SRC / filename, generic)
+def make_layout(layout_id: str, source_path: Path, generic, all_bases: set[str]):
+    rows = parse_layout(source_path, generic)
     marks_used = sorted(
         {
             ord(cell)
@@ -278,7 +285,10 @@ def make_layout(layout_id: str, filename: str, generic, all_bases: set[str]):
 
 def main() -> None:
     generic = parse_generic_kl()
-    raw = {layout_id: parse_layout(SRC / filename, generic) for layout_id, filename in LAYOUTS}
+    raw = {
+        layout_id: parse_layout(layout_source(layout_id, filename), generic)
+        for layout_id, filename in LAYOUTS
+    }
     all_bases = {
         cell
         for rows in raw.values()
@@ -290,7 +300,7 @@ def main() -> None:
     for old in OUT.glob("*.json"):
         old.unlink()
     for layout_id, filename in LAYOUTS:
-        data = make_layout(layout_id, filename, generic, all_bases)
+        data = make_layout(layout_id, layout_source(layout_id, filename), generic, all_bases)
         (OUT / f"{layout_id}.json").write_text(
             json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8",
@@ -301,15 +311,25 @@ def main() -> None:
         )
 
     notice = OUT / "NOTICE.txt"
+    source_lines = "\n".join(
+        f"- {layout_source(layout_id, filename).relative_to(ROOT)}"
+        for layout_id, filename in LAYOUTS
+    )
     notice.write_text(
         "Keyboard layout data is generated from the Android Open Source Project\n"
-        "packages/InputDevices keyboard layout files and Generic.kl.\n"
-        "Copyright (C) The Android Open Source Project.\n"
-        "Licensed under the Apache License, Version 2.0:\n"
+        "packages/InputDevices keyboard layout files and Generic.kl\n"
+        "(Copyright (C) The Android Open Source Project) and from a project-local\n"
+        "Bulgarian Phonetic Traditional override, all licensed under the Apache\n"
+        "License, Version 2.0:\n"
         "https://www.apache.org/licenses/LICENSE-2.0\n\n"
-        "Source files: "
-        + ", ".join(filename for _, filename in LAYOUTS)
-        + ", Generic.kl\n",
+        "The bg_phonetic table uses tools/overrides/\n"
+        "keyboard_layout_bulgarian_phonetic_traditional.kcm, a modified version\n"
+        "of AOSP's keyboard_layout_bulgarian_phonetic.kcm whose primary states\n"
+        "follow the traditional Bulgarian phonetic layout (Windows KBDBGPH1).\n"
+        "Its AltGr Latin/symbol fallbacks remain from the AOSP file.\n\n"
+        "Source files:\n"
+        + source_lines
+        + "\n- tools/aosp-layouts/Generic.kl\n",
         encoding="utf-8",
     )
 
@@ -333,6 +353,26 @@ def main() -> None:
         ("fr_fr", 2, False, False, False, "&"),
         ("ru_ru", 16, False, False, False, "\u0439"),
         ("uk_ua", 16, False, False, False, "\u0439"),
+        # Traditional Bulgarian phonetic: QWERTY -> явертъ.
+        ("bg_phonetic", 16, False, False, False, "\u044f"),
+        ("bg_phonetic", 17, False, False, False, "\u0432"),
+        ("bg_phonetic", 18, False, False, False, "\u0435"),
+        ("bg_phonetic", 19, False, False, False, "\u0440"),
+        ("bg_phonetic", 20, False, False, False, "\u0442"),
+        ("bg_phonetic", 21, False, False, False, "\u044a"),
+        ("bg_phonetic", 41, False, False, False, "\u0447"),
+        ("bg_phonetic", 26, False, False, False, "\u0448"),
+        ("bg_phonetic", 43, False, False, False, "\u044e"),
+        ("bg_phonetic", 86, False, False, False, "\u044e"),
+        ("bg_phonetic", 47, False, False, False, "\u0436"),
+        ("bg_phonetic", 45, False, False, False, "\u044c"),
+        ("bg_phonetic", 45, True, False, False, "\u045d"),
+        ("bg_phonetic", 45, False, False, True, "\u042c"),
+        ("bg_phonetic", 45, True, False, True, "\u040d"),
+        ("bg_phonetic", 51, True, False, False, "<"),
+        ("bg_phonetic", 52, True, False, False, ">"),
+        ("bg_phonetic", 12, True, False, False, "_"),
+        ("bg_phonetic", 16, False, True, False, "q"),
     ]
     for layout_id, sc, sh, ag, caps, expected in checks:
         actual = cell(layout_id, sc, sh, ag, caps)

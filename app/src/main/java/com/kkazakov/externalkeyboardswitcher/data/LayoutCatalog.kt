@@ -28,7 +28,7 @@ object LayoutCatalog {
         LayoutSpec("ru_ru", "Russian", "Russian ЙЦУКЕН"),
         LayoutSpec("uk_ua", "Ukrainian", "Ukrainian ЙЦУКЕН"),
         LayoutSpec("bg_bds", "Bulgarian (BDS/Typewriter)", "Traditional Bulgarian"),
-        LayoutSpec("bg_phonetic", "Bulgarian (Phonetic)", "Phonetic Bulgarian"),
+        LayoutSpec("bg_phonetic", "Bulgarian (Phonetic)", "Traditional phonetic Bulgarian"),
     )
 
     val defaultId: String = "en_us"
