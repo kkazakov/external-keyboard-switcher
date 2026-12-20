@@ -11,7 +11,6 @@ import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import com.kkazakov.externalkeyboardswitcher.data.AppPrefs
 import com.kkazakov.externalkeyboardswitcher.ime.HelperImeService
-import com.kkazakov.externalkeyboardswitcher.notifications.LayoutIndicator
 
 enum class SwitchTarget { TOGGLE, HELPER, INTERNAL }
 
@@ -120,18 +119,6 @@ object ImeController {
      * DirectUnavailable and must fall back to the system picker/notification.
      */
     fun performSwitch(context: Context, prefs: AppPrefs, target: SwitchTarget): SwitchOutcome {
-        try {
-            return performSwitchInternal(context, prefs, target)
-        } finally {
-            LayoutIndicator.refresh(context, isHelperActive(context))
-        }
-    }
-
-    private fun performSwitchInternal(
-        context: Context,
-        prefs: AppPrefs,
-        target: SwitchTarget,
-    ): SwitchOutcome {
         val helper = helperComponent(context)
         val enabled = enabledImeInfos(context)
         val current = currentIme(context)

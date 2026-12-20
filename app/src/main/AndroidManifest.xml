@@ -88,14 +88,6 @@
         </receiver>
 
         <receiver
-            android:name=".ime.InputMethodChangedReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.INPUT_METHOD_CHANGED" />
-            </intent-filter>
-        </receiver>
-
-        <receiver
             android:name=".bluetooth.BootResetReceiver"
             android:exported="true">
             <intent-filter>

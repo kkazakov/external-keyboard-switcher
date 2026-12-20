@@ -39,8 +39,4 @@ object LayoutCatalog {
     fun spec(id: String?): LayoutSpec? = byId[id]
 
     fun label(id: String?): String = byId[id]?.label ?: "English (US)"
-
-    /** Short language code for the optional active-layout status icon. */
-    fun statusCode(id: String?): String =
-        spec(id)?.id?.substringBefore('_') ?: defaultId.substringBefore('_')
 }
