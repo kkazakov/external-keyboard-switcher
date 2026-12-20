@@ -10,6 +10,7 @@ import com.kkazakov.externalkeyboardswitcher.data.AppPrefs
 import com.kkazakov.externalkeyboardswitcher.data.LayoutCatalog
 import com.kkazakov.externalkeyboardswitcher.data.LayoutRepository
 import com.kkazakov.externalkeyboardswitcher.data.LayoutTable
+import com.kkazakov.externalkeyboardswitcher.notifications.LayoutIndicator
 
 /**
  * Hardware-keyboard helper IME. It intentionally creates no input view: the
@@ -41,6 +42,7 @@ class HelperImeService : InputMethodService() {
     }
 
     override fun onDestroy() {
+        LayoutIndicator.hide(this)
         prefs.unregisterListener(prefsListener)
         super.onDestroy()
     }
@@ -85,6 +87,7 @@ class HelperImeService : InputMethodService() {
     override fun onStartInput(attribute: android.view.inputmethod.EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         if (::engine.isInitialized) engine.resetForFocusChange()
+        LayoutIndicator.refresh(this, true)
     }
 
     override fun onFinishInput() {
@@ -148,6 +151,7 @@ class HelperImeService : InputMethodService() {
         val label = tables.getOrNull(index)?.label
             ?: LayoutCatalog.label(active.layoutId)
         prefs.setActiveSlot(active.slot)
+        LayoutIndicator.refresh(this, true)
         Toast.makeText(applicationContext, "Layout: $label", Toast.LENGTH_SHORT).show()
     }
 

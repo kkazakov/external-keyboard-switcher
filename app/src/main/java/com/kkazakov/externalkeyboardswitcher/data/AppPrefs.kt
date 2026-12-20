@@ -18,6 +18,7 @@ data class PrefsSnapshot(
     val activeSlot: Int,
     val switchPreset: SwitchPreset,
     val autoSwitchBluetooth: Boolean,
+    val showLayoutIndicator: Boolean,
     val lastInternalImeId: String?,
     val activeBluetoothKeyboardAddress: String?,
 ) {
@@ -66,6 +67,7 @@ class AppPrefs(context: Context) {
                 activeSlot = activeRaw,
                 switchPreset = presetRaw,
                 autoSwitchBluetooth = prefs.getBoolean(KEY_AUTO_SWITCH_BLUETOOTH, true),
+                showLayoutIndicator = prefs.getBoolean(KEY_SHOW_LAYOUT_INDICATOR, false),
                 lastInternalImeId = prefs.getString(KEY_LAST_INTERNAL_IME, "")?.takeIf { it.isNotEmpty() },
                 activeBluetoothKeyboardAddress = prefs.getString(KEY_ACTIVE_BT_KEYBOARD, "")?.takeIf { it.isNotEmpty() },
             ),
@@ -104,6 +106,7 @@ class AppPrefs(context: Context) {
             .putInt(KEY_ACTIVE_SLOT, next.activeSlot)
             .putString(KEY_SWITCH_PRESET, next.switchPreset.storageValue)
             .putBoolean(KEY_AUTO_SWITCH_BLUETOOTH, next.autoSwitchBluetooth)
+            .putBoolean(KEY_SHOW_LAYOUT_INDICATOR, next.showLayoutIndicator)
             .putString(KEY_LAST_INTERNAL_IME, next.lastInternalImeId ?: "")
             .putString(KEY_ACTIVE_BT_KEYBOARD, next.activeBluetoothKeyboardAddress ?: "")
         if (synchronous) editor.commit() else editor.apply()
@@ -171,6 +174,9 @@ class AppPrefs(context: Context) {
     fun setAutoSwitchBluetooth(enabled: Boolean): PrefsSnapshot =
         mutate { it.copy(autoSwitchBluetooth = enabled) }
 
+    fun setShowLayoutIndicator(enabled: Boolean): PrefsSnapshot =
+        mutate { it.copy(showLayoutIndicator = enabled) }
+
     fun setLastInternalImeId(imeId: String?): PrefsSnapshot =
         mutate { it.copy(lastInternalImeId = imeId) }
 
@@ -204,6 +210,7 @@ class AppPrefs(context: Context) {
         const val KEY_ACTIVE_SLOT = "active_layout_slot"
         const val KEY_SWITCH_PRESET = "switch_preset"
         const val KEY_AUTO_SWITCH_BLUETOOTH = "auto_switch_bluetooth"
+        const val KEY_SHOW_LAYOUT_INDICATOR = "show_layout_indicator"
         const val KEY_LAST_INTERNAL_IME = "last_internal_ime_id"
         const val KEY_ACTIVE_BT_KEYBOARD = "active_bt_keyboard_address"
 

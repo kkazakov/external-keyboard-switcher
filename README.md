@@ -19,6 +19,7 @@ Requires **Android 10 (API 29) or newer**. No root, network access, analytics, a
   - **Keyboard settings** — status, permissions, layout and switch-key settings, Bluetooth automatic switching, the Quick Settings tile instructions, and a full offline setup guide.
 - **Bluetooth automatic switching (on by default).** When a Bluetooth keyboard connects, the helper becomes active; when it disconnects, the previous phone keyboard is restored. Silent switching requires the ADB grant; otherwise the app posts actionable notifications. A boot receiver clears stale connection state.
 - **Quick Settings tile.** Labeled **Keyboard**, it highlights when the helper is active and toggles like the Switch keyboard icon. On a locked device it asks you to unlock first.
+- **Optional active-layout status icon (off by default).** While the helper is active, a silent ongoing status-bar notification shows the current language code (`en`, `bg`, `de`, `fr`, `ru`, or `uk`). It updates when layouts cycle and disappears when another IME is active. Notification access is required.
 - **Fully offline setup guide** inside Settings, with copyable ADB commands containing the real package name.
 
 ## How it works
@@ -47,6 +48,8 @@ SwitchActivity    KeyboardSwitchTileService    BluetoothSwitchReceiver
 | [KeyboardSwitchTileService](app/src/main/java/com/kkazakov/externalkeyboardswitcher/tile/KeyboardSwitchTileService.kt) | Quick Settings tile; updates state on listening and toggles in place or launches the fallback picker. |
 | [BluetoothSwitchReceiver](app/src/main/java/com/kkazakov/externalkeyboardswitcher/bluetooth/BluetoothSwitchReceiver.kt) | Handles Bluetooth ACL connected/disconnected broadcasts for keyboard-class devices and applies the automatic-switch policy. |
 | [PromptNotifications](app/src/main/java/com/kkazakov/externalkeyboardswitcher/notifications/PromptNotifications.kt) | Actionable prompts used when direct switching is unavailable and notifications are allowed. |
+| [LayoutIndicator](app/src/main/java/com/kkazakov/externalkeyboardswitcher/notifications/LayoutIndicator.kt) | Optional active-only status-bar notification with a two-letter layout-code bitmap icon. |
+| [InputMethodChangedReceiver](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ime/InputMethodChangedReceiver.kt) | Refreshes or removes the indicator after switches made through Android's own IME picker. |
 | [BootResetReceiver](app/src/main/java/com/kkazakov/externalkeyboardswitcher/bluetooth/BootResetReceiver.kt) | Clears stored Bluetooth keyboard state and prompt notifications after reboot. |
 | [SettingsScreen](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ui/SettingsScreen.kt) / [SetupGuide](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ui/SetupGuide.kt) | Compose settings UI, permission actions and the offline setup guide. |
 | [AppPrefs](app/src/main/java/com/kkazakov/externalkeyboardswitcher/data/AppPrefs.kt) | Single `SharedPreferences` store for layout slots, active slot, switch preset, Bluetooth settings and remembered internal IME. |
@@ -69,7 +72,7 @@ python3 tools/generate_layouts.py
 | `WRITE_SECURE_SETTINGS` | Direct switching from the Switch icon, Quick Settings tile and Bluetooth events without system dialogs | Once via ADB; this is what enables the full automatic mode |
 | `BLUETOOTH_CONNECT` (Android 12+) | Read keyboard class/address from Bluetooth connection broadcasts; never scans or pairs | Runtime permission in Settings |
 | `BLUETOOTH` (Android 10–11 only) | Bluetooth detection on older releases | Install-time |
-| `POST_NOTIFICATIONS` (Android 13+) | Actionable prompts when the ADB grant is absent and the helper is not enabled | Runtime permission in Settings |
+| `POST_NOTIFICATIONS` (Android 13+) | Actionable prompts and the optional active-layout status icon | Runtime permission in Settings |
 | `RECEIVE_BOOT_COMPLETED` | Clear stale Bluetooth connection state after reboot | Install-time |
 
 The app declares no `INTERNET` permission and requests no location, storage, contacts, camera, microphone, accessibility, overlay or package-query access.
@@ -88,6 +91,7 @@ The app declares no `INTERNET` permission and requests no location, storage, con
 
    The in-app setup guide contains copyable USB debugging, wireless debugging, verification, revocation and troubleshooting steps.
 6. **Optional — add the Quick Settings tile:** edit your Quick Settings tiles and drag **Switch keyboard** into the active tiles. Its live label is **Keyboard**.
+7. **Optional — show the active layout:** enable **Layout indicator** in Settings. It is off by default and shows `en`, `bg`, etc. only while the helper is active; allow notifications if Android asks.
 
 Without the ADB grant, the switch icon and tile open Android's system keyboard picker, and Bluetooth connect/disconnect events post notification prompts instead of switching silently. The helper IME has no on-screen keyboard while active; use the Switch keyboard icon to return to your phone keyboard when no hardware keyboard is connected.
 
@@ -151,6 +155,7 @@ gradle/, gradlew, gradlew.bat    Gradle wrapper
 - **Bluetooth detection is best-effort.** It relies on Bluetooth ACL connected/disconnected broadcasts and a keyboard Bluetooth class. Bluetooth LE-only keyboards that do not emit these broadcasts are not auto-detected; they still work after selecting the helper manually.
 - **Bluetooth and USB keyboards cannot be distinguished** at the input-device layer. USB keyboards are not a feature, but they are remapped while the helper IME is active.
 - **No pairing, scanning or connection management.** Pair and connect keyboards in Android Bluetooth settings.
+- **The layout indicator uses a notification.** Android does not expose a public arbitrary status-bar icon API; the optional indicator is an ongoing, silent, low-importance notification and therefore needs notification access. It is not a foreground-service icon.
 - **Layouts and presets are fixed.** The app ships eight layouts and five switch presets; there is no custom key capture or layout editor.
 - **No on-screen keyboard.** While the helper is selected there is no soft input view; use the Switch keyboard icon to return to the phone keyboard.
 - A small number of key chords may be reserved by Android or an app before reaching the IME; choose another switch preset if a chord does not cycle layouts.

@@ -49,6 +49,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +67,7 @@ import com.kkazakov.externalkeyboardswitcher.data.AppPrefs
 import com.kkazakov.externalkeyboardswitcher.data.LayoutCatalog
 import com.kkazakov.externalkeyboardswitcher.data.PrefsSnapshot
 import com.kkazakov.externalkeyboardswitcher.data.SwitchPreset
+import com.kkazakov.externalkeyboardswitcher.notifications.LayoutIndicator
 import com.kkazakov.externalkeyboardswitcher.notifications.PromptNotifications
 import com.kkazakov.externalkeyboardswitcher.switching.ImeController
 
@@ -99,6 +101,20 @@ fun SettingsScreen(resumeTick: Int) {
 
     val status = remember(snapshot, resumeTick, localTick) { readRuntime(context, snapshot) }
     val refresh: () -> Unit = { localTick++ }
+
+    LaunchedEffect(
+        snapshot.showLayoutIndicator,
+        snapshot.activeSlot,
+        snapshot.slot1,
+        snapshot.slot2,
+        snapshot.slot3,
+        snapshot.thirdEnabled,
+        status.helperActive,
+        status.notificationsPermission,
+        status.notificationsEnabled,
+    ) {
+        LayoutIndicator.refresh(context, status.helperActive)
+    }
 
     val bluetoothLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -181,6 +197,18 @@ fun SettingsScreen(resumeTick: Int) {
                     onOpenAppSettings = { openAppDetails(context) },
                     onOpenNotificationSettings = { openNotificationSettings(context) },
                     onOpenGuide = { setGuideExpanded(true) },
+                )
+            }
+            item {
+                LayoutIndicatorCard(
+                    snapshot = snapshot,
+                    status = status,
+                    notificationsDenied = notificationsDenied,
+                    onChanged = { enabled -> snapshot = prefs.setShowLayoutIndicator(enabled) },
+                    onRequestNotifications = {
+                        notificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                    onOpenNotificationSettings = { openNotificationSettings(context) },
                 )
             }
             item {
@@ -553,6 +581,77 @@ private fun PermissionBlock(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
+        }
+    }
+}
+
+@Composable
+private fun LayoutIndicatorCard(
+    snapshot: PrefsSnapshot,
+    status: RuntimeStatus,
+    notificationsDenied: Boolean,
+    onChanged: (Boolean) -> Unit,
+    onRequestNotifications: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
+) {
+    SectionCard("Layout indicator") {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = snapshot.showLayoutIndicator,
+                    role = Role.Switch,
+                    onValueChange = onChanged,
+                )
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Show active layout in status bar",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    "Off by default. Shows en, bg, de, fr, ru, or uk only while the helper keyboard is active.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Switch(checked = snapshot.showLayoutIndicator, onCheckedChange = null)
+        }
+
+        if (snapshot.showLayoutIndicator) {
+            val canRequest = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !status.notificationsPermission
+            val notificationsMissing = !status.notificationsPermission || !status.notificationsEnabled
+            if (notificationsMissing) {
+                Text(
+                    "Notification access is required to show the status-bar icon.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                TextButton(
+                    onClick = if (canRequest) onRequestNotifications else onOpenNotificationSettings,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(if (canRequest) "Allow notifications" else "Open notification settings")
+                }
+                if (notificationsDenied) {
+                    Text(
+                        "Permission was not granted. You can enable it from App settings.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            } else {
+                Text(
+                    "Visible only while External Keyboard Switcher is the active keyboard.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
