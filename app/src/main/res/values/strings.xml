@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">External Keyboard Switcher</string>
+    <string name="switch_label">Switch keyboard</string>
+    <string name="settings_label">Keyboard settings</string>
+    <string name="ime_label">External Keyboard Switcher</string>
+    <string name="tile_label">Keyboard</string>
+    <string name="tile_subtitle_active">Hardware helper</string>
+    <string name="tile_subtitle_phone">Phone keyboard</string>
+    <string name="tile_subtitle_disabled">Helper not enabled</string>
+    <string name="tile_state_active">Hardware keyboard helper active</string>
+    <string name="tile_state_phone">Phone keyboard active. Tap for hardware keyboard helper.</string>
+    <string name="tile_state_disabled">Keyboard helper not enabled. Tap to enable it.</string>
+    <string name="tile_content_description">Switch keyboard</string>
+</resources>

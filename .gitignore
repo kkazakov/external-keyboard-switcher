@@ -1,0 +1,27 @@
+# Gradle and Android build output
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
+.externalNativeBuild/
+
+# Python generator cache
+__pycache__/
+*.pyc
+
+# APKs, bundles, and local distribution copies
+dist/
+*.apk
+*.aab
+
+# Signing material must never enter the repository
+*.keystore
+*.jks
+keystore.properties
+signing.properties
+*.env

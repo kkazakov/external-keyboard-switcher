@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_switch_bg">#00695C</color>
+    <color name="icon_settings_bg">#0D47A1</color>
+    <color name="icon_knob">#FFD54F</color>
+</resources>

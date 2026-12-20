@@ -1,0 +1,7 @@
+Keyboard layout data is generated from the Android Open Source Project
+packages/InputDevices keyboard layout files and Generic.kl.
+Copyright (C) The Android Open Source Project.
+Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Source files: keyboard_layout_english_us.kcm, keyboard_layout_english_uk.kcm, keyboard_layout_german.kcm, keyboard_layout_french.kcm, keyboard_layout_russian.kcm, keyboard_layout_ukrainian.kcm, keyboard_layout_bulgarian.kcm, keyboard_layout_bulgarian_phonetic.kcm, Generic.kl
