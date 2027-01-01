@@ -1,7 +1,10 @@
 package com.kkazakov.externalkeyboardswitcher.ime
 
 import android.content.SharedPreferences
+import android.hardware.input.InputManager
 import android.inputmethodservice.InputMethodService
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import android.view.InputDevice
 import android.widget.Toast
@@ -30,6 +33,19 @@ class HelperImeService : InputMethodService() {
         }
     }
 
+    private val inputManager: InputManager
+        get() = getSystemService(InputManager::class.java)
+
+    private val deviceListener = object : InputManager.InputDeviceListener {
+        override fun onInputDeviceAdded(deviceId: Int) = handleDeviceChanged()
+
+        override fun onInputDeviceChanged(deviceId: Int) = handleDeviceChanged()
+
+        override fun onInputDeviceRemoved(deviceId: Int) = handleDeviceChanged()
+    }
+
+    private var deviceListenerRegistered = false
+
     override fun onCreate() {
         super.onCreate()
         prefs = AppPrefs(this)
@@ -38,11 +54,92 @@ class HelperImeService : InputMethodService() {
         tables = loaded.tables
         engine = KeyEngine(EngineConfig(tables, loaded.activeIndex, loaded.preset))
         prefs.registerListener(prefsListener)
+        // Watch for keyboard attach/detach for the service lifetime, not just
+        // while an editor is bound, so disabling Bluetooth from the launcher
+        // still triggers the fallback.
+        registerDeviceListener()
     }
 
     override fun onDestroy() {
+        unregisterDeviceListener()
         prefs.unregisterListener(prefsListener)
         super.onDestroy()
+    }
+
+    private fun registerDeviceListener() {
+        if (deviceListenerRegistered) return
+        runCatching {
+            inputManager.registerInputDeviceListener(deviceListener, Handler(Looper.getMainLooper()))
+        }.onSuccess { deviceListenerRegistered = true }
+    }
+
+    private fun unregisterDeviceListener() {
+        if (!deviceListenerRegistered) return
+        runCatching { inputManager.unregisterInputDeviceListener(deviceListener) }
+        deviceListenerRegistered = false
+    }
+
+    /**
+     * The helper has no input view, so while it is selected there is no
+     * on-screen keyboard at all. If no hardware keyboard is attached there
+     * is nothing to remap; hand input back to the last internal IME so the
+     * soft keyboard shows instead of leaving the user with no keyboard.
+     * When a keyboard is attached, the helper simply stays active. A
+     * system-level "hard keyboard" toggle does not change this: it is a
+     * hint, not a guarantee that a device is present.
+     */
+    private fun ensureKeyboardFallback() {
+        if (!hasHardwareKeyboard()) switchToLastInternalIme()
+    }
+
+    private fun handleDeviceChanged() {
+        // No binding guard: disabling Bluetooth (or unplugging a keyboard)
+        // from the launcher or Quick Settings fires this while no editor is
+        // bound, and the fallback must still run. The device listener is
+        // registered onCreate and kept for the service lifetime, so a
+        // removal is observed even when nothing is being edited.
+        ensureKeyboardFallback()
+    }
+
+    private fun hasHardwareKeyboard(): Boolean {
+        val deviceIds = runCatching { InputDevice.getDeviceIds() }.getOrNull() ?: return false
+        for (id in deviceIds) {
+            val device = runCatching { InputDevice.getDevice(id) }.getOrNull() ?: continue
+            if (HardwareKeyboardPresence.isHardwareKeyboard(HardwareKeyboardPresence.infoOf(device))) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /**
+     * Restore the last internal IME. switchToLastInputMethod is the
+     * permission-free path; the ADB-granted WRITE_SECURE_SETTINGS write is
+     * the fallback, and the stored preference survives a helper that was
+     * never switched away from.
+     */
+    private fun switchToLastInternalIme() {
+        val imm = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+        val token = window?.window?.decorView?.windowToken
+        if (imm != null && token != null) {
+            runCatching { imm.switchToLastInputMethod(token) }
+                .getOrNull()?.let { if (it) return }
+        }
+        val saved = prefs.snapshot().lastInternalImeId?.takeIf { it.isNotBlank() } ?: return
+        val target = com.kkazakov.externalkeyboardswitcher.switching.ImeController
+            .canonicalize(saved) ?: return
+        runCatching {
+            android.provider.Settings.Secure.putInt(
+                contentResolver,
+                android.provider.Settings.Secure.SELECTED_INPUT_METHOD_SUBTYPE,
+                -1,
+            )
+            android.provider.Settings.Secure.putString(
+                contentResolver,
+                android.provider.Settings.Secure.DEFAULT_INPUT_METHOD,
+                target.flattenToShortString(),
+            )
+        }
     }
 
     private data class LoadedConfig(
@@ -85,9 +182,14 @@ class HelperImeService : InputMethodService() {
     override fun onStartInput(attribute: android.view.inputmethod.EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         if (::engine.isInitialized) engine.resetForFocusChange()
+        registerDeviceListener()
+        ensureKeyboardFallback()
     }
 
     override fun onFinishInput() {
+        // Keep the device listener registered: a keyboard can disappear
+        // while no editor is bound, and the next onStartInput is too late
+        // to have observed the removal.
         if (::engine.isInitialized) engine.resetForFocusChange()
         super.onFinishInput()
     }

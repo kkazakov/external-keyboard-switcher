@@ -1,0 +1,1 @@
+With the helper selected and no hardware keyboard attached, input now falls back to the last phone keyboard automatically instead of leaving no keyboard at all. Includes Google Play listing assets and a privacy policy.

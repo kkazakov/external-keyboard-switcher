@@ -356,7 +356,7 @@ private fun StatusCard(
         ) { Text("Recheck status") }
 
         Text(
-            "No on-screen keyboard appears while the helper is active. Use the Switch keyboard icon to return to your phone keyboard.",
+            "No on-screen keyboard appears while the helper is active. With no hardware keyboard attached, the helper falls back to the last phone keyboard automatically.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

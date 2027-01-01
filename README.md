@@ -8,7 +8,7 @@ Requires **Android 10 (API 29) or newer**. No root, network access, analytics, a
 
 ## Features
 
-- **Hardware key remapping without a soft keyboard.** While active, the helper IME remaps hardware keys by scan code and lets navigation and shortcut keys pass through.
+- **Hardware key remapping without a soft keyboard.** While active, the helper IME remaps hardware keys by scan code and lets navigation and shortcut keys pass through. If no hardware keyboard is attached, the helper hands input back to the last phone keyboard instead of leaving no keyboard at all.
 - **Eight built-in layouts:**
   English (US), English (UK), German (QWERTZ), French (AZERTY), Russian, Ukrainian, Bulgarian (BDS/Typewriter), and traditional Bulgarian (Phonetic, QWERTY → явертъ).
 - **Two layout slots plus an optional third.** Layouts cycle in slot order; the same layout cannot be assigned to two slots.
@@ -40,7 +40,7 @@ SwitchActivity    KeyboardSwitchTileService    BluetoothSwitchReceiver
 
 | Component | Responsibility |
 |---|---|
-| [HelperImeService](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ime/HelperImeService.kt) | Input method service; intercepts hardware keys, has no on-screen keyboard, feeds events to the engine and commits text. |
+| [HelperImeService](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ime/HelperImeService.kt) | Input method service; intercepts hardware keys, has no on-screen keyboard, feeds events to the engine and commits text, and falls back to the last phone keyboard when no hardware keyboard is attached. |
 | [KeyEngine](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ime/KeyEngine.kt) | Pure event/state engine: modifier and Caps Lock state, dead-key composition, repeats, pass-through rules, layout cycling and switch-key presets. |
 | [ImeController](app/src/main/java/com/kkazakov/externalkeyboardswitcher/switching/ImeController.kt) | Resolves enabled/current IMEs, chooses the target, and performs a direct switch when `WRITE_SECURE_SETTINGS` is granted. |
 | [SwitchActivity](app/src/main/java/com/kkazakov/externalkeyboardswitcher/SwitchActivity.kt) | Invisible launcher and notification target; toggles or falls back to the system picker and Toasts. |
@@ -89,7 +89,7 @@ The app declares no `INTERNET` permission and requests no location, storage, con
    The in-app setup guide contains copyable USB debugging, wireless debugging, verification, revocation and troubleshooting steps.
 6. **Optional — add the Quick Settings tile:** edit your Quick Settings tiles and drag **Switch keyboard** into the active tiles. Its live label is **Keyboard**.
 
-Without the ADB grant, the switch icon and tile open Android's system keyboard picker, and Bluetooth connect/disconnect events post notification prompts instead of switching silently. The helper IME has no on-screen keyboard while active; use the Switch keyboard icon to return to your phone keyboard when no hardware keyboard is connected.
+Without the ADB grant, the switch icon and tile open Android's system keyboard picker, and Bluetooth connect/disconnect events post notification prompts instead of switching silently. The helper IME has no on-screen keyboard while active; when no hardware keyboard is attached it falls back to the last phone keyboard automatically, and the Switch keyboard icon still returns to your phone keyboard manually.
 
 ## Build and test
 
@@ -162,7 +162,7 @@ Google Play listing copy, the 512×512 icon, the 1024×500 feature graphic, and 
 - **Bluetooth and USB keyboards cannot be distinguished** at the input-device layer. USB keyboards are not a feature, but they are remapped while the helper IME is active.
 - **No pairing, scanning or connection management.** Pair and connect keyboards in Android Bluetooth settings.
 - **Layouts and presets are fixed.** The app ships eight layouts and five switch presets; there is no custom key capture or layout editor.
-- **No on-screen keyboard.** While the helper is selected there is no soft input view; use the Switch keyboard icon to return to the phone keyboard.
+- **No on-screen keyboard.** While the helper is selected there is no soft input view. When no hardware keyboard is attached, the helper falls back to the last phone keyboard automatically; the Switch keyboard icon can also return to it manually.
 - A small number of key chords may be reserved by Android or an app before reaching the IME; choose another switch preset if a chord does not cycle layouts.
 
 ## Data attribution

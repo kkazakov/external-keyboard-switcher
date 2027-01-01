@@ -222,8 +222,8 @@ fun SetupGuideContent(
                 "it. Choose another preset if a chord does not cycle layouts.",
         )
         GuideBullet(
-            "The helper has no on-screen keyboard. While it is active, use the Switch keyboard " +
-                "icon to return to your phone keyboard if no hardware keyboard is connected.",
+            "The helper has no on-screen keyboard. With no hardware keyboard attached, " +
+                "the helper falls back to the last phone keyboard automatically.",
         )
         GuideBullet(
             "The Caps Lock preset repurposes Caps Lock for layout switching; Shift remains for " +
