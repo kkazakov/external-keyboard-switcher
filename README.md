@@ -2,7 +2,7 @@
 
 A lean, Android-only app for using **external Bluetooth keyboards** with the right layout and switching quickly between the hardware keyboard and your phone's on-screen keyboard.
 
-It bundles a small input method (IME) for remapping hardware scan codes, a **Switch keyboard** launcher icon, a **Keyboard settings** launcher icon, a **Quick Settings tile**, and automatic switching when a Bluetooth keyboard connects or disconnects.
+It bundles a small input method (IME) for remapping hardware scan codes, a **Switch keyboard** launcher icon, a **Keyboard settings** launcher icon, a **Quick Settings tile**, and automatic switching when a Bluetooth keyboard connects or disconnects. With no hardware keyboard attached, the helper falls back to the last phone keyboard automatically, so the soft keyboard always appears when you need it.
 
 Requires **Android 10 (API 29) or newer**. No root, network access, analytics, accounts, or background daemon.
 
@@ -18,6 +18,7 @@ Requires **Android 10 (API 29) or newer**. No root, network access, analytics, a
   - **Switch keyboard** — an invisible toggle with a Toast. With the optional ADB grant it switches directly; otherwise it opens Android's system keyboard picker.
   - **Keyboard settings** — status, permissions, layout and switch-key settings, Bluetooth automatic switching, the Quick Settings tile instructions, and a full offline setup guide.
 - **Bluetooth automatic switching (on by default).** When a Bluetooth keyboard connects, the helper becomes active; when it disconnects, the previous phone keyboard is restored. Silent switching requires the ADB grant; otherwise the app posts actionable notifications. A boot receiver clears stale connection state.
+- **Automatic fallback with no keyboard attached.** The helper watches for external keyboard attach and detach for its whole lifetime, even with no editor open. With no external keyboard present it switches back to the last phone keyboard on its own — no need to disable a system hard-keyboard toggle or tap Switch first. Attaching a keyboard does not switch back by itself; connect it over Bluetooth (auto-switch) or tap the Switch icon.
 - **Quick Settings tile.** Labeled **Keyboard**, it highlights when the helper is active and toggles like the Switch keyboard icon. On a locked device it asks you to unlock first.
 - **Fully offline setup guide** inside Settings, with copyable ADB commands containing the real package name.
 
@@ -40,7 +41,8 @@ SwitchActivity    KeyboardSwitchTileService    BluetoothSwitchReceiver
 
 | Component | Responsibility |
 |---|---|
-| [HelperImeService](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ime/HelperImeService.kt) | Input method service; intercepts hardware keys, has no on-screen keyboard, feeds events to the engine and commits text, and falls back to the last phone keyboard when no hardware keyboard is attached. |
+| [HelperImeService](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ime/HelperImeService.kt) | Input method service; intercepts hardware keys, has no on-screen keyboard, feeds events to the engine and commits text, and falls back to the last phone keyboard when no external hardware keyboard is attached. |
+| [HardwareKeyboardPresence](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ime/HardwareKeyboardPresence.kt) | Presence predicate: only non-virtual, enabled, external devices with the full `SOURCE_KEYBOARD` bitmask and `KEYBOARD_TYPE_ALPHABETIC` count as an attached keyboard, so permanent built-in OEM devices (e.g. Xiaomi's "Xiaomi Keyboard") never block the fallback. |
 | [KeyEngine](app/src/main/java/com/kkazakov/externalkeyboardswitcher/ime/KeyEngine.kt) | Pure event/state engine: modifier and Caps Lock state, dead-key composition, repeats, pass-through rules, layout cycling and switch-key presets. |
 | [ImeController](app/src/main/java/com/kkazakov/externalkeyboardswitcher/switching/ImeController.kt) | Resolves enabled/current IMEs, chooses the target, and performs a direct switch when `WRITE_SECURE_SETTINGS` is granted. |
 | [SwitchActivity](app/src/main/java/com/kkazakov/externalkeyboardswitcher/SwitchActivity.kt) | Invisible launcher and notification target; toggles or falls back to the system picker and Toasts. |
@@ -89,7 +91,7 @@ The app declares no `INTERNET` permission and requests no location, storage, con
    The in-app setup guide contains copyable USB debugging, wireless debugging, verification, revocation and troubleshooting steps.
 6. **Optional — add the Quick Settings tile:** edit your Quick Settings tiles and drag **Switch keyboard** into the active tiles. Its live label is **Keyboard**.
 
-Without the ADB grant, the switch icon and tile open Android's system keyboard picker, and Bluetooth connect/disconnect events post notification prompts instead of switching silently. The helper IME has no on-screen keyboard while active; when no hardware keyboard is attached it falls back to the last phone keyboard automatically, and the Switch keyboard icon still returns to your phone keyboard manually.
+Without the ADB grant, the switch icon and tile open Android's system keyboard picker, and Bluetooth connect/disconnect events post notification prompts instead of switching silently. The helper IME has no on-screen keyboard while active; when no external hardware keyboard is attached it falls back to the last phone keyboard automatically — first via `switchToLastInputMethod`, then via the remembered last internal IME when the ADB grant is present — and the Switch keyboard icon still returns to your phone keyboard manually.
 
 ## Build and test
 
@@ -106,10 +108,11 @@ Requirements:
 ./gradlew :app:bundleRelease
 ```
 
-Unit tests cover the key engine and generated layout assets (23 JVM tests):
+Unit tests cover the key engine, hardware-keyboard presence detection and generated layout assets (31 JVM tests):
 
 - modifier, Caps Lock, AltGr, dead-key, repeat and pass-through behaviour;
 - all five switch-key presets and cycling;
+- hardware-keyboard presence: external-only, alphabetic, full `SOURCE_KEYBOARD` bitmask, and virtual/disabled/non-keyboard devices never counting;
 - all eight layout asset schemas, key positions and dead-key compositions.
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The release Android App Bundle for Google Play is written to `app/build/outputs/bundle/release/app-release.aab` when the signing environment variables above are set.
@@ -143,8 +146,8 @@ tools/
   generate_layouts.py            Build-time layout JSON generator
 docs/
   implementation-plan.md         Design rationale and reverse-engineering notes
-fastlane/metadata/android/en-US/
-  title.txt, short_description.txt, full_description.txt, changelogs/2.txt
+  fastlane/metadata/android/en-US/
+  title.txt, short_description.txt, full_description.txt, changelogs/2.txt, changelogs/3.txt
   images/                        Play icon, feature graphic, phone and tablet screenshots
 gradle/, gradlew, gradlew.bat    Gradle wrapper
 ```
@@ -162,7 +165,8 @@ Google Play listing copy, the 512×512 icon, the 1024×500 feature graphic, and 
 - **Bluetooth and USB keyboards cannot be distinguished** at the input-device layer. USB keyboards are not a feature, but they are remapped while the helper IME is active.
 - **No pairing, scanning or connection management.** Pair and connect keyboards in Android Bluetooth settings.
 - **Layouts and presets are fixed.** The app ships eight layouts and five switch presets; there is no custom key capture or layout editor.
-- **No on-screen keyboard.** While the helper is selected there is no soft input view. When no hardware keyboard is attached, the helper falls back to the last phone keyboard automatically; the Switch keyboard icon can also return to it manually.
+- **No on-screen keyboard.** While the helper is selected there is no soft input view. When no external hardware keyboard is attached, the helper falls back to the last phone keyboard automatically; the Switch keyboard icon can also return to it manually. The fallback is one-way: attaching a keyboard does not switch back to the helper on its own.
+- **Presence is device-based, not Bluetooth-based.** The fallback reads `InputDevice` state, so any external alphabetic keyboard (Bluetooth or USB) keeps the helper active. It does not use the system hard-keyboard toggle, which is only a hint about whether a device is present.
 - A small number of key chords may be reserved by Android or an app before reaching the IME; choose another switch preset if a chord does not cycle layouts.
 
 ## Data attribution
